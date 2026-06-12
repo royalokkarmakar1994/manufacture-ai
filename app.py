@@ -233,57 +233,7 @@ elif page == "⚡ Live Prediction & Alert":
                 unsafe_allow_html=True)
 
 elif page == "🧠 AI Explainer (Claude)":
-    st.title("🧠 AI Explainer — Powered by Claude")
-    st.markdown("Translates ML predictions into plain English for plant managers and operations teams")
-    st.divider()
-    api_key = st.text_input("Anthropic API Key", type="password", placeholder="sk-ant-...")
-    if "pred" in st.session_state:
-        p = st.session_state["pred"]
-        st.markdown(
-            "<div class='card'><b>Last Prediction:</b> " + p["machine_type"] +
-            " | Risk: " + str(p["risk_pct"]) + "%" +
-            " | Tool Wear: " + str(p["tool_wear"]) + " min" +
-            " | Torque: " + str(p["torque"]) + " Nm</div>",
-            unsafe_allow_html=True)
-    else:
-        st.info("💡 Run a prediction on the Live Prediction tab first.")
-    st.divider()
-    audience = st.selectbox("Explain to:", ["Plant Manager (Non-technical)","Data Science Team","Maintenance Engineer"])
-    custom_q = st.text_area("Your Question", placeholder="e.g. What should I do about this machine today?")
-    if st.button("🧠 Generate AI Explanation", type="primary", use_container_width=True):
-        if not api_key:
-            st.error("Please enter your Anthropic API Key.")
-        elif "pred" not in st.session_state:
-            st.error("Please run a prediction first.")
-        else:
-            p = st.session_state["pred"]
-            q = custom_q if custom_q else "Explain the failure risk and what action should be taken."
-            prompt = (
-                "You are an expert data scientist at a steel plant.\n"
-                "Machine: " + p["machine_type"] + " | Failure Probability: " + str(p["risk_pct"]) + "%\n"
-                "Sensors: Air Temp " + str(p["air_temp"]) + "K"
-                " | Process Temp " + str(p["proc_temp"]) + "K"
-                " | RPM " + str(p["rpm"])
-                " | Torque " + str(p["torque"]) + "Nm"
-                " | Tool Wear " + str(p["tool_wear"]) + " min\n"
-                "Model: Random Forest on 2000 steel plant records. Top features: Tool Wear, Torque.\n"
-                "Audience: " + audience + " | Question: " + q + "\n"
-                "Give a clear actionable explanation under 200 words."
-            )
-            with st.spinner("Claude is analyzing..."):
-                try:
-                    client = anthropic.Anthropic(api_key=api_key)
-                    resp = client.messages.create(
-                        model="claude-sonnet-4-20250514", max_tokens=500,
-                        messages=[{"role":"user","content":prompt}]
-                    )
-                    st.markdown(
-                        "<div class='card'><h4>🧠 Claude Explanation</h4><p>" +
-                        resp.content[0].text + "</p></div>",
-                        unsafe_allow_html=True)
-                    with st.expander("🔍 Prompt sent to Claude"):
-                        st.code(prompt, language="text")
-                except Exception as e:
-                    st.error("Error: " + str(e))
-    st.divider()
-    st.markdown("> The model predicts failure. The AI Explainer bridges the gap — turning a probability score into a Monday morning action for plant managers.")
+    import fix_explainer
+    import importlib
+    importlib.reload(fix_explainer)
+    fix_explainer.show_explainer(metrics)
